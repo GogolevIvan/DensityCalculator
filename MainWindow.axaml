@@ -6,28 +6,39 @@
         Width="500" Height="400"
         WindowStartupLocation="CenterScreen"
         x:Class="DensityCalculator.MainWindow"
-        Background="Aquamarine"
+        Background="Silver"
         Title="Расчёт характеристик детали">
     <Window.Styles>
         <StyleInclude Source="/Styles/Styles1.axaml"></StyleInclude>
     </Window.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
         <StackPanel Grid.Row="1" HorizontalAlignment="Center">
-            <StackPanel Spacing="10">
-                <StackPanel Orientation="Horizontal" Spacing="5">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Название детали</Label>
                     <TextBox Classes="Input"></TextBox>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="5">
+                <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Объем</Label>
                     <TextBox Classes="Input"></TextBox>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="5">
+                <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Масса</Label>
                     <TextBox Classes="Input"></TextBox>
                 </StackPanel>
             </StackPanel>
+            <Separator></Separator>
             <StackPanel HorizontalAlignment="Center">
+                <TextBlock>Выберите функцию:</TextBlock>
+                <RadioButton Classes="Choice">Рассчитать плотность детали (г/см³)</RadioButton>
+                <RadioButton Classes="Choice">Перевести плотность в кг/м³</RadioButton>
+                <RadioButton Classes="Choice">Определить категорию материала по плотности</RadioButton>
+                <Separator></Separator>
+                <CheckBox x:Name="Formula">Показать формулу расчёта</CheckBox>
+                <StackPanel IsVisible="{Binding #Formula.IsChecked}" Spacing="5" Orientation="Horizontal">
+                    <TextBlock>Формула:</TextBlock>
+                    <TextBlock></TextBlock>
+                </StackPanel>
                 <StackPanel Spacing="5" Orientation="Horizontal">
                     <TextBlock Foreground="Blue" Classes="Exec">Результат:</TextBlock>
                     <TextBlock Classes="Exec"></TextBlock>
