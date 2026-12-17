@@ -2,8 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="400"
-        Width="500" Height="400"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="600"
+        Width="600" Height="600"
         WindowStartupLocation="CenterScreen"
         x:Class="DensityCalculator.MainWindow"
         Background="Silver"
@@ -12,43 +12,48 @@
         <StyleInclude Source="/Styles/Styles1.axaml"></StyleInclude>
     </Window.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
-        <StackPanel Grid.Row="1" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="1" Margin="20,10">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Название детали</Label>
-                    <TextBox Classes="Input"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputD"></TextBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Объем</Label>
-                    <TextBox Classes="Input"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputV"></TextBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Масса</Label>
-                    <TextBox Classes="Input"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputM"></TextBox>
                 </StackPanel>
             </StackPanel>
             <Separator></Separator>
-            <StackPanel HorizontalAlignment="Center">
+
+            <StackPanel>
                 <TextBlock>Выберите функцию:</TextBlock>
-                <RadioButton Classes="Choice">Рассчитать плотность детали (г/см³)</RadioButton>
-                <RadioButton Classes="Choice">Перевести плотность в кг/м³</RadioButton>
-                <RadioButton Classes="Choice">Определить категорию материала по плотности</RadioButton>
+                <RadioButton Classes="Choice" x:Name="calc">Рассчитать плотность детали (г/см³)</RadioButton>
+                <RadioButton Classes="Choice" x:Name="transfer">Перевести плотность в кг/м³</RadioButton>
+                <RadioButton Classes="Choice" x:Name="material">Определить категорию материала по плотности</RadioButton>
                 <Separator></Separator>
                 <CheckBox x:Name="Formula">Показать формулу расчёта</CheckBox>
-                <StackPanel IsVisible="{Binding #Formula.IsChecked}" Spacing="5" Orientation="Horizontal">
-                    <TextBlock>Формула:</TextBlock>
-                    <TextBlock></TextBlock>
-                </StackPanel>
-                <StackPanel Spacing="5" Orientation="Horizontal">
-                    <TextBlock Foreground="Blue" Classes="Exec">Результат:</TextBlock>
-                    <TextBlock Classes="Exec"></TextBlock>
-                </StackPanel>
-                <Button Classes="Exec">Вычислить</Button>
+
+                <Grid IsVisible="{Binding #Formula.IsChecked}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                    <TextBlock Grid.Column="0">Формула:</TextBlock>
+                    <TextBlock Grid.Column="1" x:Name="FormulaText" TextWrapping="Wrap">отсутствует</TextBlock>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                    <TextBlock Grid.Column="0" Foreground="Blue" Classes="Exec">Результат:</TextBlock>
+                    <TextBlock Grid.Column="1" Classes="Exec" x:Name="result" TextWrapping="Wrap"></TextBlock>
+                </Grid>
+
+                <Button Classes="Exec" Click="Button_Click">Вычислить</Button>
             </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="2" Background="black">
             <TextBlock></TextBlock>
         </StackPanel>
     </Grid>
+
 
 </Window>
