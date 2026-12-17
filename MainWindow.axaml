@@ -12,6 +12,34 @@
         <StyleInclude Source="/Styles/Styles1.axaml"></StyleInclude>
     </Window.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Background="#E0E">
+            <Menu>
+                <MenuItem x:Name="MenuPanel" Header="Расчёт">
+                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Calc" Header="Плотность (г/см³)" />
+                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Transfer" Header="Перевод в кг/м³" />
+                    <Separator />
+                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Category" Header="Категория материала" />
+                </MenuItem>
+                <MenuItem Header="Настройки">
+                    <MenuItem Header="Параметры окна"/>
+                </MenuItem>
+            </Menu>
+            <DockPanel Background="blue">
+                <ToggleButton x:Name="PanelControl" IsChecked="true">x</ToggleButton>
+                <StackPanel Orientation="Horizontal" x:Name="InstrumentsPanel" IsVisible="{Binding #PanelControl.IsChecked}">
+                    <Button
+                        Click="OnSelectOperation"
+                        Tag="Calc">Плотность (г/см³)</Button>
+                    <Button
+                        Click="OnSelectOperation"
+                        Tag="Transfer">Перевод в кг/м³</Button>
+                    <Button
+                        Click="OnSelectOperation"
+                        Tag="Category">Категория материала</Button>
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+
         <StackPanel Grid.Row="1" Margin="20,10">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
@@ -30,11 +58,7 @@
             <Separator></Separator>
 
             <StackPanel>
-                <TextBlock>Выберите функцию:</TextBlock>
-                <RadioButton Classes="Choice" x:Name="calc">Рассчитать плотность детали (г/см³)</RadioButton>
-                <RadioButton Classes="Choice" x:Name="transfer">Перевести плотность в кг/м³</RadioButton>
-                <RadioButton Classes="Choice" x:Name="material">Определить категорию материала по плотности</RadioButton>
-                <Separator></Separator>
+
                 <CheckBox x:Name="Formula">Показать формулу расчёта</CheckBox>
 
                 <Grid IsVisible="{Binding #Formula.IsChecked}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
