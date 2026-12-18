@@ -3,6 +3,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="600"
+        xmlns:local="using:DensityCalculator"
+        x:DataType="local:MainWindow"
         Width="600" Height="600"
         WindowStartupLocation="CenterScreen"
         x:Class="DensityCalculator.MainWindow"
@@ -15,10 +17,10 @@
         <StackPanel Grid.Row="0" Background="#E0E">
             <Menu>
                 <MenuItem x:Name="MenuPanel" Header="Расчёт">
-                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Calc" Header="Плотность (г/см³)" />
-                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Transfer" Header="Перевод в кг/м³" />
+                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Calc" Header="Плотность (г/см³)" IsChecked="True" />
+                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Transfer" Header="Перевод в кг/м³" />
                     <Separator />
-                    <MenuItem ToggleType="Radio" Click="OnSelectOperation" Tag="Category" Header="Категория материала" />
+                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Category" Header="Категория материала" />
                 </MenuItem>
                 <MenuItem Header="Настройки">
                     <MenuItem Header="Параметры окна"/>
@@ -44,15 +46,15 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Название детали</Label>
-                    <TextBox Classes="Input" x:Name="InputD"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputD" Text="{Binding DetailText}"></TextBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Объем</Label>
-                    <TextBox Classes="Input" x:Name="InputV"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputV" Text="{Binding VolumeText}"></TextBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Масса</Label>
-                    <TextBox Classes="Input" x:Name="InputM"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputM" Text="{Binding MassText}"></TextBox>
                 </StackPanel>
             </StackPanel>
             <Separator></Separator>
@@ -63,15 +65,17 @@
 
                 <Grid IsVisible="{Binding #Formula.IsChecked}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
                     <TextBlock Grid.Column="0">Формула:</TextBlock>
-                    <TextBlock Grid.Column="1" x:Name="FormulaText" TextWrapping="Wrap">отсутствует</TextBlock>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding FormulaText}">отсутствует</TextBlock>
                 </Grid>
 
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
-                    <TextBlock Grid.Column="0" Foreground="Blue" Classes="Exec">Результат:</TextBlock>
-                    <TextBlock Grid.Column="1" Classes="Exec" x:Name="result" TextWrapping="Wrap"></TextBlock>
+                    <TextBlock Grid.Column="0" Foreground="Blue" Classes="Exec">
+                        Результат:
+                    </TextBlock>
+                    <TextBlock Grid.Column="1" Classes="Exec" x:Name="result" TextWrapping="Wrap" Text="{Binding ResultText}"></TextBlock>
                 </Grid>
 
-                <Button Classes="Exec" Click="Button_Click">Вычислить</Button>
+
             </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="2" Background="black">
