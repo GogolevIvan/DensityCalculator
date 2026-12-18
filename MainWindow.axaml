@@ -23,7 +23,7 @@
                     <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Category" Header="Категория материала" />
                 </MenuItem>
                 <MenuItem Header="Настройки">
-                    <MenuItem Header="Параметры окна"/>
+                    <MenuItem Click="Settings_Click" Header="Параметры окна"/>
                 </MenuItem>
             </Menu>
             <DockPanel Background="blue">

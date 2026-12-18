@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
@@ -76,8 +77,28 @@ namespace DensityCalculator
         public MainWindow()
         {
             InitializeComponent();
+            if (File.Exists("settings.txt"))
+            {
+                var saved = SettingsWindow.LoadFromFile();
+                if (saved != null)
+                {
+                    Width = saved.WidthValue;
+                    Background = saved.Color;
+                }
+            }
             CurrentOperation = "Calc";
             DataContext = this;
+        }
+
+        private async void Settings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            var window = new SettingsWindow();
+            var result = await window.ShowDialog<SettingsResult>(this);
+            if (result.IsApplied)
+            {
+                Width = result.WidthValue;
+                Background = result.Color;
+            }
         }
 
         private void OnSelectOperation(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
