@@ -9,6 +9,7 @@
         WindowStartupLocation="CenterScreen"
         x:Class="DensityCalculator.MainWindow"
         Background="Silver"
+        Icon="/Assets/app.ico"
         Title="Расчёт характеристик детали">
     <Window.Styles>
         <StyleInclude Source="/Styles/Styles1.axaml"></StyleInclude>
