@@ -13,76 +13,75 @@
         Title="Расчёт характеристик детали">
     <Window.Styles>
         <StyleInclude Source="/Styles/Styles1.axaml"></StyleInclude>
+        <Style Selector="ToggleButton:checked">
+            <Setter Property="Background" Value="DarkBlue"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
     </Window.Styles>
-    <Grid RowDefinitions="Auto,*,Auto">
+
+    <Grid RowDefinitions="Auto,*">
         <StackPanel Grid.Row="0" Background="#E0E">
             <Menu>
-                <MenuItem x:Name="MenuPanel" Header="Расчёт">
-                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Calc" Header="Плотность (г/см³)" IsChecked="True" />
-                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Transfer" Header="Перевод в кг/м³" />
+                <MenuItem Header="Расчёт">
+                    <MenuItem x:Name="MenuCalc" ToggleType="Radio" GroupName="OpGroup"
+                              Header="Плотность (г/см³)"
+                              IsChecked="{Binding IsCalcSelected, Mode=TwoWay}" />
+                    <MenuItem x:Name="MenuTransfer" ToggleType="Radio" GroupName="OpGroup"
+                              Header="Перевод в кг/м³"
+                              IsChecked="{Binding IsTransferSelected, Mode=TwoWay}" />
                     <Separator />
-                    <MenuItem ToggleType="Radio" GroupName="OpGroup" Click="OnSelectOperation" Tag="Category" Header="Категория материала" />
+                    <MenuItem x:Name="MenuCategory" ToggleType="Radio" GroupName="OpGroup"
+                              Header="Категория материала"
+                              IsChecked="{Binding IsCategorySelected, Mode=TwoWay}" />
                 </MenuItem>
-                <MenuItem Header="Настройки">
-                    <MenuItem Click="Settings_Click" Header="Параметры окна"/>
-                </MenuItem>
+                <MenuItem Header="Настройки" Click="Settings_Click"/>
             </Menu>
-            <DockPanel Background="blue">
-                <ToggleButton x:Name="PanelControl" IsChecked="true">x</ToggleButton>
-                <StackPanel Orientation="Horizontal" x:Name="InstrumentsPanel" IsVisible="{Binding #PanelControl.IsChecked}">
-                    <Button
-                        Click="OnSelectOperation"
-                        Tag="Calc">Плотность (г/см³)</Button>
-                    <Button
-                        Click="OnSelectOperation"
-                        Tag="Transfer">Перевод в кг/м³</Button>
-                    <Button
-                        Click="OnSelectOperation"
-                        Tag="Category">Категория материала</Button>
-                </StackPanel>
-            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" Background="Blue">
+                <RadioButton Theme="{StaticResource {x:Type ToggleButton}}"
+                             GroupName="ToolbarOpGroup"
+                             IsChecked="{Binding #MenuCalc.IsChecked, Mode=TwoWay}">Плотность (г/см³)</RadioButton>
+                <RadioButton Theme="{StaticResource {x:Type ToggleButton}}"
+                             GroupName="ToolbarOpGroup"
+                             IsChecked="{Binding #MenuTransfer.IsChecked, Mode=TwoWay}">Перевод в кг/м³</RadioButton>
+                <RadioButton Theme="{StaticResource {x:Type ToggleButton}}"
+                             GroupName="ToolbarOpGroup"
+                             IsChecked="{Binding #MenuCategory.IsChecked, Mode=TwoWay}">Категория материала</RadioButton>
+            </StackPanel>
+
         </StackPanel>
 
-        <StackPanel Grid.Row="1" Margin="20,10">
+        <StackPanel Grid.Row="1" Margin="20,10" Spacing="10">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Название детали</Label>
-                    <TextBox Classes="Input" x:Name="InputD" Text="{Binding DetailText}"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputD"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Объем</Label>
-                    <TextBox Classes="Input" x:Name="InputV" Text="{Binding VolumeText}"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputV"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Label Classes="Input">Масса</Label>
-                    <TextBox Classes="Input" x:Name="InputM" Text="{Binding MassText}"></TextBox>
+                    <TextBox Classes="Input" x:Name="InputM"/>
                 </StackPanel>
             </StackPanel>
-            <Separator></Separator>
+
+            <Separator/>
 
             <StackPanel>
-
                 <CheckBox x:Name="Formula">Показать формулу расчёта</CheckBox>
 
                 <Grid IsVisible="{Binding #Formula.IsChecked}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
                     <TextBlock Grid.Column="0">Формула:</TextBlock>
-                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding FormulaText}">отсутствует</TextBlock>
+                    <TextBlock Grid.Column="1" x:Name="FormulaBlock" TextWrapping="Wrap">отсутствует</TextBlock>
                 </Grid>
 
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
-                    <TextBlock Grid.Column="0" Foreground="Blue" Classes="Exec">
-                        Результат:
-                    </TextBlock>
-                    <TextBlock Grid.Column="1" Classes="Exec" x:Name="result" TextWrapping="Wrap" Text="{Binding ResultText}"></TextBlock>
+                    <TextBlock Grid.Column="0" Foreground="Blue" Classes="Exec">Результат:</TextBlock>
+                    <TextBlock Grid.Column="1" Classes="Exec" x:Name="result" TextWrapping="Wrap"/>
                 </Grid>
-
-
             </StackPanel>
         </StackPanel>
-        <StackPanel Grid.Row="2" Background="black">
-            <TextBlock></TextBlock>
-        </StackPanel>
     </Grid>
-
-
 </Window>

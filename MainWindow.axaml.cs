@@ -1,82 +1,34 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.IO;
-using System.Linq;
-using System.Runtime.CompilerServices;
 
 namespace DensityCalculator
 {
-
-    public partial class MainWindow : Window, INotifyPropertyChanged
+    public partial class MainWindow : Window
     {
-        List<(string Name, double MinDensity, double MaxDensity)> materialCategories = new List<(string Name, double MinDensity, double MaxDensity)>
+
+        private readonly List<(string Name, double MinDensity, double MaxDensity)> _materialCategories = new()
         {
-        ("Сверхлёгкие", 0.0, 1.0),
-        ("Лёгкие", 1.0, 2.5),
-        ("Средней тяжести", 2.5, 5.0),
-        ("Тяжёлые", 5.0, 10.0),
-        ("Сверхтяжёлые", 10.0, double.MaxValue)
+            ("Сверхлёгкие", 0.0, 1.0),
+            ("Лёгкие", 1.0, 2.5),
+            ("Средней тяжести", 2.5, 5.0),
+            ("Тяжёлые", 5.0, 10.0),
+            ("Сверхтяжёлые", 10.0, double.MaxValue)
         };
-        private Button? _activeButton;
 
-        private string _massText = string.Empty;
-        private string _volumeText = string.Empty;
-        private string _detailText = string.Empty;
+        private string _mode = "Calc";
 
-        private string _resultText = string.Empty;
-        private string _formulaText = string.Empty;
-
-        public string MassText
-        {
-            get => _massText;
-            set { if (_massText != value) { _massText = value; OnPropertyChanged(); Calculate(); } }
-        }
-
-        public string VolumeText
-        {
-            get => _volumeText;
-            set { if (_volumeText != value) { _volumeText = value; OnPropertyChanged(); Calculate(); } }
-        }
-
-        public string DetailText
-        {
-            get => _detailText;
-            set { if (_detailText != value) { _detailText = value; OnPropertyChanged(); Calculate(); } }
-        }
-
-        private string _currentOperation = string.Empty;
-
-        public string CurrentOperation
-        {
-            get => _currentOperation;
-            set
-            {
-                if (_currentOperation == value) return;
-                _currentOperation = value;
-
-                UpdateOperationUi(value);
-                OnPropertyChanged();
-                Calculate();
-            }
-        }
-
-        public string ResultText
-        {
-            get => _resultText;
-            private set { if (_resultText != value) { _resultText = value; OnPropertyChanged(); } }
-        }
-
-        public string FormulaText
-        {
-            get => _formulaText;
-            private set { if (_formulaText != value) { _formulaText = value; OnPropertyChanged(); } }
-        }
+        public bool IsCalcSelected { get => _mode == "Calc"; set { if (value) { _mode = "Calc"; Calculate(); } } }
+        public bool IsTransferSelected { get => _mode == "Transfer"; set { if (value) { _mode = "Transfer"; Calculate(); } } }
+        public bool IsCategorySelected { get => _mode == "Category"; set { if (value) { _mode = "Category"; Calculate(); } } }
 
         public MainWindow()
         {
             InitializeComponent();
+            DataContext = this;
+
             if (File.Exists("settings.txt"))
             {
                 var saved = SettingsWindow.LoadFromFile();
@@ -86,50 +38,60 @@ namespace DensityCalculator
                     Background = saved.Color;
                 }
             }
-            CurrentOperation = "Calc";
-            DataContext = this;
         }
 
-        private async void Settings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        private async void Settings_Click(object? sender, RoutedEventArgs e)
         {
-            var window = new SettingsWindow();
-            var result = await window.ShowDialog<SettingsResult>(this);
-            if (result.IsApplied)
+            var window = new SettingsWindow((int)Width, Background);
+            var settingsResult = await window.ShowDialog<SettingsResult?>(this);
+            if (settingsResult is { IsApplied: true })
             {
-                Width = result.WidthValue;
-                Background = result.Color;
+                Width = settingsResult.WidthValue;
+                Background = settingsResult.Color;
             }
         }
 
-        private void OnSelectOperation(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        private void Calculate()
         {
-            if (sender is Control { Tag: string operation })
+            if (result == null || FormulaBlock == null) return;
+
+            if (!TryParsePositiveDouble(InputM.Text, "Масса", out double m, out string error)
+                || !TryParsePositiveDouble(InputV.Text, "Объем", out double v, out error))
             {
-                CurrentOperation = operation;
-            }
-        }
-
-        private void UpdateOperationUi(string operation)
-        {
-            _activeButton?.Classes.Remove("active");
-
-            var targetButton = InstrumentsPanel.Children
-                .OfType<Button>()
-                .FirstOrDefault(b => b.Tag?.ToString() == operation);
-
-            if (targetButton != null)
-            {
-                targetButton.Classes.Add("active");
-                _activeButton = targetButton;
+                result.Text = error;
+                FormulaBlock.Text = "отсутствует";
+                return;
             }
 
-            var targetMenuItem = MenuPanel.Items
-                .OfType<MenuItem>()
-                .FirstOrDefault(m => m.Tag?.ToString() == operation);
-
-            if (targetMenuItem != null)
+            if (string.IsNullOrWhiteSpace(InputD.Text))
             {
-                targetMenuItem.IsChecked = true;
+                result.Text = "Введите название детали.";
+                FormulaBlock.Text = "отсутствует";
+                return;
+            }
+
+            string prefix = $"Деталь {InputD.Text}: ";
+
+            if (IsCalcSelected)
+            {
+                double p = m / v;
+                result.Text = $"{prefix}{p} (г/см³)";
+                FormulaBlock.Text = "Плотность (г/см³) = Масса (г) / Объём (см³)";
+            }
+            else if (IsTransferSelected)
+            {
+                double p_kg = (m / v) * 1000;
+                result.Text = $"{prefix}{p_kg} (кг/м³)";
+                FormulaBlock.Text = "Плотность (кг/м³) = (Масса (г) / Объём (см³)) × 1000";
+            }
+            else if (IsCategorySelected)
+            {
+                double p = m / v;
+                var category = _materialCategories.Find(x => p >= x.MinDensity && p < x.MaxDensity);
+                result.Text = !string.IsNullOrEmpty(category.Name)
+                    ? $"{prefix}Категория {category.Name}"
+                    : "Категория не найдена";
+                FormulaBlock.Text = "Условие категории: Минимальная плотность ≤ Плотность < Максимальная плотность";
             }
         }
 
@@ -146,7 +108,7 @@ namespace DensityCalculator
             string normalized = input.Trim().Replace(',', '.');
 
             if (!double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-            || !double.IsFinite(value))
+                || !double.IsFinite(value))
             {
                 errorMessage = $"Поле «{fieldName}»: введите корректное число.";
                 return false;
@@ -161,53 +123,5 @@ namespace DensityCalculator
             errorMessage = string.Empty;
             return true;
         }
-        private void Calculate()
-        {
-            if (!TryParsePositiveDouble(MassText, "Масса", out double m, out string error)
-             || !TryParsePositiveDouble(VolumeText, "Объем", out double v, out error))
-            {
-                ResultText = error;
-                FormulaText = string.Empty;
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(DetailText))
-            {
-                ResultText = "Введите название детали.";
-                FormulaText = string.Empty;
-                return;
-            }
-            ResultText = $"Деталь {DetailText}: ";
-            switch (CurrentOperation)
-            {
-                case "Calc":
-                    {
-                        double p = m / v;
-                        ResultText += $"{p} (г/см³)";
-                        FormulaText = "Плотность (г/см³) = Масса (г) / Объём (см³)";
-                        break;
-                    }
-                case "Transfer":
-                    {
-                        double p_kg = (m / v) * 1000;
-                        ResultText += $"{p_kg} (кг/м³)";
-                        FormulaText = $"Плотность (кг/м³) = (Масса (г) / Объём (см³)) × 1000";
-                        break;
-                    }
-                case "Category":
-                    {
-                        double p = m / v;
-                        var category = materialCategories.Find(x => p >= x.MinDensity && p < x.MaxDensity);
-                        ResultText = !string.IsNullOrEmpty(category.Name)
-             ? $"{ResultText} Категория {category.Name}"
-             : "Категория не найдена";
-                        FormulaText = "Условие категории: Минимальная плотность ≤ Плотность < Максимальная плотность";
-                        break;
-                    }
-            }
-        }
-        public new event PropertyChangedEventHandler? PropertyChanged;
-        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }
